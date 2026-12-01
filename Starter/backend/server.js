@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
 require('dotenv').config();
@@ -25,8 +26,15 @@ app.use(express.json());
 
 app.use('/api/posts', postsRouter);
 
-app.use((req, res) => {
+const frontendDist = path.join(__dirname, '../frontend/dist');
+app.use(express.static(frontendDist));
+
+app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found' });
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendDist, 'index.html'));
 });
 
 app.use((error, req, res, next) => {
