@@ -16,16 +16,44 @@ function PostPage() {
   const [error, setError] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
-  useEffect(() => {
-    // TODO (student): Replace this placeholder with GET /api/posts/:id fetch logic.
-    setLoading(false)
+    useEffect(() => {
+    async function fetchPost() {
+      try {
+        const res = await fetch(`/api/posts/${id}`)
+        const data = await res.json()
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to load post')
+        }
+
+        setPost(data)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchPost()
   }, [id])
 
-  async function handleDelete() {
-    // TODO (student): Implement DELETE /api/posts/:id and navigate('/blog').
+    async function handleDelete() {
     setDeleting(true)
-    setError('TODO: implement DELETE /api/posts/:id in PostPage')
-    setDeleting(false)
+    setError(null)
+
+    try {
+      const res = await fetch(`/api/posts/${id}`, { method: 'DELETE' })
+      const data = await res.json()
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to delete post')
+      }
+
+      navigate('/blog')
+    } catch (err) {
+      setError(err.message)
+      setDeleting(false)
+    }
   }
 
   if (loading) return <p className="status-msg">Loading…</p>
