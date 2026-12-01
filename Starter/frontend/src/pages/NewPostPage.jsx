@@ -13,14 +13,36 @@ function NewPostPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
 
-  async function handleSubmit(e) {
+    async function handleSubmit(e) {
     e.preventDefault()
     setSubmitting(true)
     setError(null)
 
-    // TODO (student): Implement this submit logic.
-    setError('TODO: implement POST /api/posts in NewPostPage')
-    setSubmitting(false)
+    const formData = new FormData(e.target)
+    const newPost = {
+      title: formData.get('title'),
+      content: formData.get('content'),
+      author: formData.get('author'),
+    }
+
+    try {
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newPost),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to create post')
+      }
+
+      navigate(`/posts/${data._id}`)
+    } catch (err) {
+      setError(err.message)
+      setSubmitting(false)
+    }
   }
 
   return (
