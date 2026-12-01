@@ -13,8 +13,22 @@ function HomePage() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    // TODO (student): Replace this placeholder with real fetch logic.
-    setLoading(false)
+    async function fetchPosts() {
+      try {
+        const res = await fetch('/api/posts')
+        if (!res.ok) {
+          throw new Error(`Failed to load posts (${res.status})`)
+        }
+        const data = await res.json()
+        setPosts(data)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchPosts()
   }, [])
 
   if (loading) return <p className="status-msg">Loading posts…</p>
@@ -25,13 +39,11 @@ function HomePage() {
       <div className="page-heading">
         <p className="eyebrow">Blog</p>
         <h1 className="page-title">All posts</h1>
-        <p className="page-copy">
-          TODO: Implement fetching posts from <code>/api/posts</code>.
-        </p>
+        <p className="page-copy">Latest posts from the blog.</p>
       </div>
 
       {posts.length === 0 ? (
-        <p className="status-msg">No posts yet. Implement fetch logic in HomePage first.</p>
+        <p className="status-msg">No posts yet.</p>
       ) : (
         <ul className="post-list">
           {posts.map((post) => (
